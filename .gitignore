@@ -1,0 +1,4 @@
+src/*.a78
+__pycache__/
+*.lst
+*.sym
