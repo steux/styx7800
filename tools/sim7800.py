@@ -527,21 +527,22 @@ def main():
             frame += 1
         if 's' in keys:
             fname = '%s_%02d_f%d.png' % (prefix, shot, frame)
-            write_png(fname, rows[25:25 + 192] if len(rows) >= 217 else rows)
+            write_png(fname, rows[9:9 + 224] if len(rows) >= 233 else rows)
             shot += 1
             print('screenshot', fname)
-    print('frames %d, max DMA %d cycles (playfield line %d), truncated lines %d' % (
-        frame, stats['max_dma'], stats['max_dma_line'] - 25, stats['truncated_lines']))
+    print('frames %d, max DMA %d cycles (display line %d), truncated lines %d' % (
+        frame, stats['max_dma'], stats['max_dma_line'] - 9, stats['truncated_lines']))
     if len(sys.argv) > 4:
         dump_dls([int(z) for z in sys.argv[4].split(',')])
 
 
 def dump_dls(zones):
-    """Prints the display lists of the given zones and their DMA cost per line."""
+    """Prints the display lists of the given playfield zones (0-11) and their DMA cost per line.
+    The playfield zones start at the 6th DLL entry (2 blank, header, blank, top border)."""
     global DMA_LIMIT
     dll = (maria[0x2c] << 8) | maria[0x30]
     for z in zones:
-        e = dll + 6 + 3 * z
+        e = dll + 15 + 3 * z
         b0 = rd(e); p = (rd(e + 1) << 8) | rd(e + 2)
         print('zone %d entry %02x dl %04x' % (z, b0, p))
         q = p
@@ -560,8 +561,6 @@ def dump_dls(zones):
         costs = [render_line(p, off, b0 & 0x40, b0 & 0x20, [0] * 320) for off in range(b0 & 15, -1, -1)]
         DMA_LIMIT = lim
         print('   DMA per line:', costs)
-    # Debug: main loop counter
-    return
 
 
 if __name__ == '__main__':
